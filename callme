@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Stream & Video Preview</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        /* উপরের কর্নারে কল নাও বাটন */
+        .top-bar {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 15px;
+        }
+
+        .call-now-btn {
+            background-color: #28a745;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* মেইন কন্টেইনার */
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background-color: #1e1e1e;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            padding: 15px;
+        }
+
+        /* ভিডিও অন প্রিভিউ বক্স */
+        .video-preview {
+            position: relative;
+            width: 100%;
+            height: 280px;
+            border-radius: 10px;
+            overflow: hidden;
+            display: block;
+            text-decoration: none;
+            background-color: #000;
+        }
+
+        .video-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.85;
+            transition: transform 0.3s ease;
+        }
+
+        .video-preview:hover img {
+            transform: scale(1.03);
+        }
+
+        /* লাইভ ব্যাজ ও প্লে আইকন */
+        .live-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background-color: #e50914;
+            color: #fff;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 4px;
+            letter-spacing: 1px;
+        }
+
+        .play-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 65px;
+            height: 65px;
+            background-color: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(4px);
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .play-icon::after {
+            content: '';
+            display: block;
+            width: 0;
+            height: 0;
+            border-top: 12px solid transparent;
+            border-bottom: 12px solid transparent;
+            border-left: 20px solid #ffffff;
+            margin-left: 4px;
+        }
+
+        .video-controls-bar {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #ddd;
+        }
+
+        .progress-bar {
+            flex-grow: 1;
+            height: 4px;
+            background-color: #555;
+            margin: 0 10px;
+            border-radius: 2px;
+            position: relative;
+        }
+
+        .progress-fill {
+            width: 35%;
+            height: 100%;
+            background-color: #e50914;
+            border-radius: 2px;
+        }
+
+        /* ভিডিও কোয়ালিটি অপশন বাটনসমূহ */
+        .quality-buttons {
+            margin-top: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-quality {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 15px;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn-quality:active {
+            transform: scale(0.98);
+        }
+
+        .btn-mp4 {
+            background-color: #2b2d42;
+            border: 1px solid #4a4e69;
+        }
+        .btn-mp4:hover { background-color: #3a3d59; }
+
+        .btn-720 {
+            background-color: #0077b6;
+        }
+        .btn-720:hover { background-color: #0096c7; }
+
+        .btn-2k {
+            background: linear-gradient(90deg, #d90429, #ef233c);
+        }
+        .btn-2k:hover { opacity: 0.9; }
+
+        .badge-tag {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- উপরের কর্নারের Call Now বাটন -->
+    <div class="top-bar">
+        <a href="https://auctionr.org/4/49b9fc2dae0c1796522c14645b35d587" class="call-now-btn" target="_blank">
+            📞 Call Now
+        </a>
+    </div>
+
+    <div class="container">
+        <!-- ভিডিও অন প্রিভিউ ইমেজ বক্স -->
+        <a href="https://auctionr.org/4/9ed752e28a1467f35dd117f4d8be8356" class="video-preview" target="_blank">
+            <span class="live-badge">● LIVE</span>
+            
+            <!-- নিচের src="" এর ভেতরে আপনার পছন্দের ছবির লিংক বসান -->
+            <img src="https://via.placeholder.com/480x280/222222/FFFFFF?text=Preview+Image" alt="Video Preview">
+            
+            <div class="play-icon"></div>
+            
+            <div class="video-controls-bar">
+                <span>04:12</span>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <span>HD</span>
+            </div>
+        </a>
+
+        <!-- নিচের তিনটি ভিডিও ভিউ বাটন -->
+        <div class="quality-buttons">
+            <!-- MP4 বাটন -->
+            <a href="
